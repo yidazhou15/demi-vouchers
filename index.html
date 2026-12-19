@@ -122,6 +122,18 @@ body[data-screen="book"] #book { display: flex; }
 header { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 10px; }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.1; margin: 0; text-wrap: balance; text-shadow: 0 2.5px 0 var(--ink); letter-spacing: .01em; }
 h1 small { display: block; font-family: var(--font-fine); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 5px; text-shadow: none; color: var(--ink); }
+.headrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.avatar { flex: none; width: 62px; height: 62px; border-radius: 50%; border: var(--line); background: var(--sun); padding: 0; overflow: hidden; box-shadow: 0 3px 0 var(--ink); animation: bob 3.4s ease-in-out infinite; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12) translateY(4%); }
+.avatar.wiggle { animation: wiggle .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(3deg); } }
+@keyframes wiggle { 20% { transform: rotate(-14deg) scale(1.15); } 50% { transform: rotate(12deg) scale(1.15); } 80% { transform: rotate(-5deg); } }
+.sheetwrap { position: relative; width: 100%; max-width: 360px; max-height: 100%; display: flex; flex-direction: column; padding-top: 96px; }
+.sheetwrap .sheet { position: relative; z-index: 1; min-height: 0; }
+.peek { position: absolute; top: 0; left: 50%; height: 200px; margin-left: -78px; z-index: 0; pointer-events: none; }
+.veil.on .peek { animation: peek .6s cubic-bezier(.2,1.6,.4,1) .8s both; }
+@keyframes peek { from { transform: translateY(120px) rotate(-8deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+@media (max-height: 640px) { .sheetwrap { padding-top: 0; } .peek { display: none; } }
 .bar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tabs { display: flex; gap: 8px; }
 .panel { flex: 1; min-height: 0; display: none; flex-direction: column; }
@@ -316,7 +328,10 @@ a.btn { text-decoration: none; display: inline-block; }
 <!-- ============ 3. The book ============ -->
 <section class="screen" id="book">
   <header>
-    <h1><small data-t="edition"></small><span data-t="bookTitle"></span></h1>
+    <div class="headrow">
+      <h1><small data-t="edition"></small><span data-t="bookTitle"></span></h1>
+      <button class="avatar" id="avatar" aria-label="Demi"><img src="demi-face.png" alt="" draggable="false"></button>
+    </div>
     <div class="bar-top">
       <div class="tabs" role="tablist">
         <button class="pill" role="tab" id="tabBook" aria-selected="true" data-t="tabBook"></button>
@@ -340,6 +355,8 @@ a.btn { text-decoration: none; display: inline-block; }
 
 <!-- Redeemed sheet -->
 <div class="veil" id="doneVeil" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="sheetwrap">
+  <img class="peek" src="demi.png" alt="" draggable="false">
   <div class="sheet">
     <div class="stamp" data-t="stamp"></div>
     <h3 id="doneTitle"></h3>
@@ -353,6 +370,7 @@ a.btn { text-decoration: none; display: inline-block; }
       <button class="btn" id="startTimer" hidden data-t="startTimer"></button>
       <button class="btn ghost" id="doneClose" data-t="backToBook"></button>
     </div>
+  </div>
   </div>
 </div>
 
@@ -885,7 +903,7 @@ function tear(id, el) {
   if (v.wild) state.wildDraft = "";
   if (v.choices) delete state.picks[id];
   save();
-  renderTicket(id, true); renderPile();
+  renderTicket(id, true); renderPile(); wiggle();
   setTimeout(() => { confetti(); openDone(v, entry); }, reduced ? 0 : 700);
 }
 
@@ -1004,6 +1022,8 @@ function tab(which) {
   $("tabBook").setAttribute("aria-selected", book); $("tabPile").setAttribute("aria-selected", !book);
   if (book) { depth(); requestAnimationFrame(() => { setupScratch(); updatePager(); }); }
 }
+function wiggle() { const a = $("avatar"); a.classList.remove("wiggle"); void a.offsetWidth; a.classList.add("wiggle"); }
+$("avatar").addEventListener("click", () => { wiggle(); chime([880, 1175]); const b = $("avatar").getBoundingClientRect(); sparkle(b.left + b.width / 2, b.top + b.height / 2, 18); });
 $("tabBook").addEventListener("click", () => tab("book"));
 $("tabPile").addEventListener("click", () => { renderPile(); tab("pile"); });
 
