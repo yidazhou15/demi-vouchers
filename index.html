@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demi's book of unreasonable demands</title>
+<meta name="claude:search" content="A Christmas gift voucher book for a phone, in English and Chinese. You pick a language, unwrap a present, read a note, then flip through coupons and drag one down to tear it out and redeem it, with confetti, a scratch-off mystery coupon, gold one-off coupons, a 20-minute massage timer and a list of redeemed coupons. Flat cartoon look with thick dark outlines in mustard yellow, periwinkle and coral. Also called a love coupon book.">
+<meta name="theme-color" content="#f4b63f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Demi's Vouchers">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Fredoka:wght@600&family=Noto+Sans+SC:wght@400;700&family=Nunito:wght@400;600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-sized screen in a flat sticker-cartoon style. Thick ink outlines,
+   flat fills, one bold background colour per screen. The stub stays bound, the coupon tears downward. */
+:root {
+  color-scheme: light;
+  --ink: #1b1b29;           /* outlines and text */
+  --sun: #f4b63f;           /* mustard: intro background, gold tickets, main buttons */
+  --peri: #7c86cc;          /* periwinkle: book background, accents */
+  --coral: #ea7362;         /* wrapping paper, stamp */
+  --leaf: #86ad57;          /* small accents */
+  --white: #fffdf8;         /* cards and sheets */
+  --bg: var(--sun);         /* current screen background */
+  --on-bg: var(--ink);      /* text sitting directly on the background */
+  --paper: var(--white);    /* current ticket stock */
+  --line: 2.5px solid var(--ink);
+  --font-display: "Fredoka", "ZCOOL KuaiLe", "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Nunito", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --font-fine: "Courier Prime", "Courier New", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+}
+:root:lang(zh-Hans) { --font-hand: "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--on-bg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow: hidden;
+  transition: background-color .5s;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-screen="note"], body[data-screen="book"] { --bg: var(--peri); --on-bg: var(--white); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.screen { display: none; height: 100%; }
+body[data-screen="intro"] #intro,
+body[data-screen="note"] #note,
+body[data-screen="book"] #book { display: flex; }
+
+/* ---------- Intro: language choice and the wrapped present ---------- */
+#intro, #note { flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px 20px; text-align: center; }
+.langpick { display: flex; gap: 8px; }
+.pill { border: var(--line); background: var(--white); color: var(--ink); border-radius: 999px; padding: 7px 16px; font-weight: 800; font-size: 15px; }
+.pill[aria-pressed="true"], .pill[aria-selected="true"] { background: var(--ink); color: var(--white); }
+.tag {
+  font-family: var(--font-hand); font-size: 25px; line-height: 1.15; color: var(--ink);
+  background: var(--white); border: var(--line); padding: 10px 18px 10px 32px; border-radius: 12px;
+  position: relative; max-width: 300px;
+}
+:lang(zh-Hans) .tag { font-size: 19px; line-height: 1.35; }
+.tag::before { content: ""; position: absolute; left: 10px; top: 50%; width: 11px; height: 11px; margin-top: -6px; border-radius: 50%; background: var(--bg); border: var(--line); }
+.gift { position: relative; width: 210px; height: 190px; border: 0; padding: 0; background: none; margin-top: 26px; }
+.gift .cover {
+  position: absolute; inset: 12px; border-radius: 14px; background: var(--white); color: var(--ink);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+  font-family: var(--font-display); font-size: 18px; line-height: 1.15; border: var(--line);
+}
+.gift .half {
+  position: absolute; top: 0; bottom: 0; width: 50%; transition: transform .7s cubic-bezier(.5,0,.2,1), opacity .7s;
+  background: repeating-linear-gradient(45deg, var(--coral) 0 14px, #f39486 14px 28px); border: var(--line);
+}
+.gift .half.l { left: 0; border-radius: 16px 0 0 16px; border-right: 0; }
+.gift .half.r { right: 0; border-radius: 0 16px 16px 0; border-left: 0; }
+.gift .ribbon { position: absolute; background: var(--peri); transition: transform .6s cubic-bezier(.5,0,.2,1), opacity .6s; }
+.gift .ribbon.v { left: 50%; top: 0; bottom: 0; width: 32px; margin-left: -16px; border-left: var(--line); border-right: var(--line); }
+.gift .ribbon.h { top: 50%; left: 0; right: 0; height: 32px; margin-top: -16px; border-top: var(--line); border-bottom: var(--line); }
+.gift .bow { position: absolute; left: 50%; top: -36px; width: 124px; height: 52px; margin-left: -62px; transition: transform .6s cubic-bezier(.5,0,.2,1), opacity .6s; }
+.gift .bow::before, .gift .bow::after { content: ""; position: absolute; top: 0; width: 58px; height: 48px; border: var(--line); background: var(--peri); box-shadow: inset 0 0 0 9px var(--peri), inset 0 0 0 11.5px var(--ink); }
+.gift .bow::before { left: 0; border-radius: 60% 40% 10% 60%; transform: rotate(-12deg); }
+.gift .bow::after { right: 0; border-radius: 40% 60% 60% 10%; transform: rotate(12deg); }
+.gift[data-stage="0"] { animation: hop 1.9s cubic-bezier(.3,0,.3,1) infinite; }
+.gift[data-stage="1"] { animation: shiver .45s ease-in-out 2; }
+.gift[data-stage="1"] .ribbon.v, .gift[data-stage="2"] .ribbon.v { transform: translateY(240px); opacity: 0; }
+.gift[data-stage="1"] .ribbon.h, .gift[data-stage="2"] .ribbon.h { transform: translateX(-260px); opacity: 0; }
+.gift[data-stage="1"] .bow, .gift[data-stage="2"] .bow { transform: translateY(-120px) rotate(40deg); opacity: 0; }
+.gift[data-stage="2"] .half.l { transform: translateX(-130px) rotate(-18deg); opacity: 0; }
+.gift[data-stage="2"] .half.r { transform: translateX(130px) rotate(18deg); opacity: 0; }
+.gift[data-stage="2"] .cover { animation: coverPop .9s cubic-bezier(.2,1.6,.4,1) both; }
+.prompt { font-family: var(--font-display); font-size: 23px; margin: 0; text-wrap: balance; }
+.sub { margin: 0; opacity: .8; font-size: 14px; font-weight: 600; }
+
+/* ---------- The note ---------- */
+.letter {
+  background: var(--white); color: var(--ink); border: var(--line); border-radius: 18px; padding: 24px 22px; max-width: 360px; text-align: left;
+  font-family: var(--font-hand); font-size: 23px; line-height: 1.25; box-shadow: 6px 7px 0 var(--ink);
+  max-height: 68%; overflow-y: auto;
+}
+:lang(zh-Hans) .letter { font-size: 19px; line-height: 1.5; }
+.letter p { margin: 0 0 12px; }
+.letter .sign { text-align: right; font-weight: 700; margin: 0; }
+.btn {
+  border: var(--line); border-radius: 999px; padding: 12px 22px; background: var(--sun); color: var(--ink); font-weight: 800; font-size: 16px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.btn:active { transform: translateY(3px) scale(.97); box-shadow: 0 1px 0 var(--ink); }
+.btn.ghost { background: var(--white); }
+.btn.small { padding: 8px 16px; font-size: 14px; box-shadow: 0 3px 0 var(--ink); }
+
+/* ---------- The book ---------- */
+#book { flex-direction: column; max-width: 480px; margin: 0 auto; }
+header { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 10px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.1; margin: 0; text-wrap: balance; text-shadow: 0 2.5px 0 var(--ink); letter-spacing: .01em; }
+h1 small { display: block; font-family: var(--font-fine); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 5px; text-shadow: none; color: var(--ink); }
+.bar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tabs { display: flex; gap: 8px; }
+.panel { flex: 1; min-height: 0; display: none; flex-direction: column; }
+.panel.on { display: flex; }
+
+.rail {
+  flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.rail::-webkit-scrollbar { display: none; }
+.slot { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; display: flex; justify-content: center; align-items: flex-start; padding: 10px 24px 0; }
+.ticket { width: 100%; max-width: 350px; color: var(--ink); filter: drop-shadow(0 7px 0 rgba(27,27,41,.28)); transform-origin: 50% 0; will-change: transform; }
+.stub, .coupon { background-color: var(--paper); position: relative; border: var(--line); }
+.stub {
+  border-radius: 22px 22px 0 0; padding: 28px 18px 11px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border-bottom: 2.5px dashed var(--ink);
+}
+.stub::before, .stub::after { content: ""; position: absolute; top: 8px; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: var(--line); }
+.stub::before { left: 28%; } .stub::after { right: 28%; }
+.serial { font-family: var(--font-fine); font-weight: 700; font-size: 13px; letter-spacing: .08em; }
+.left { font-family: var(--font-body); font-size: 12.5px; font-weight: 800; background: var(--white); border: var(--line); border-radius: 999px; padding: 2px 11px; white-space: nowrap; }
+.coupon {
+  border-top: 0; border-radius: 0 0 22px 22px; padding: 16px 18px 17px; display: flex; flex-direction: column; gap: 9px;
+  touch-action: pan-x; user-select: none; -webkit-user-select: none; transform-origin: 0 0; will-change: transform;
+}
+.coupon.snap { transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.eyebrow { font-family: var(--font-fine); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; margin: 0; }
+.coupon h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.04; margin: 0; text-wrap: balance; }
+:lang(zh-Hans) .coupon h2 { line-height: 1.15; }
+.blurb { margin: 0; font-size: 15.5px; font-weight: 600; }
+.fine { margin: 0; font-family: var(--font-fine); font-size: 11px; line-height: 1.35; opacity: .8; border-top: 2px dotted var(--ink); padding-top: 8px; }
+.tearrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.hint { font-family: var(--font-body); font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 7px; transition: scale .2s cubic-bezier(.3,1.8,.5,1); }
+.hint i { display: inline-block; width: 9px; height: 9px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); animation: nudge 1.6s ease-in-out infinite; }
+.tearbtn { border: var(--line); background: var(--peri); color: var(--white); border-radius: 999px; padding: 8px 15px; font-weight: 800; font-size: 14px; box-shadow: 0 3px 0 var(--ink); }
+.ticket.rare .coupon::after {
+  content: ""; position: absolute; inset: 0; border-radius: 0 0 19px 19px; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.6) 48%, transparent 62%); background-size: 260% 100%;
+  animation: foil 3.6s linear infinite;
+}
+.empty {
+  border-radius: 0 0 22px 22px; border: 2.5px dashed var(--white); border-top: 0; color: var(--white); padding: 26px 18px; text-align: center;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.empty b { font-family: var(--font-display); font-weight: 400; font-size: 21px; }
+.empty span { font-size: 14px; font-weight: 600; }
+.wild { width: 100%; border: var(--line); background: var(--white); color: var(--ink); font-family: var(--font-hand); font-size: 23px; padding: 4px 10px; border-radius: 12px; user-select: text; -webkit-user-select: text; }
+:lang(zh-Hans) .wild { font-size: 18px; padding: 7px 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: var(--line); background: var(--white); color: var(--ink); border-radius: 999px; padding: 4px 11px; font-weight: 800; font-size: 13.5px; transition: transform .16s cubic-bezier(.3,1.7,.5,1), background-color .2s, color .2s; }
+.chip:active { transform: scale(.9); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.wild::placeholder { color: rgba(27,27,41,.45); }
+.scratch { position: relative; border-radius: 12px; border: var(--line); overflow: hidden; background: var(--white); min-height: 88px; display: flex; align-items: center; padding: 10px 12px; }
+.scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .5s ease-out, transform .5s ease-out; }
+.scratch canvas.gone { opacity: 0; transform: scale(1.08); }
+
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 16px; gap: 12px; }
+.pager .count { font-family: var(--font-body); font-weight: 800; font-size: 14px; }
+.arrow { width: 48px; height: 48px; border-radius: 50%; border: var(--line); background: var(--sun); color: var(--ink); font-size: 22px; font-weight: 800; line-height: 1; box-shadow: 0 3px 0 var(--ink); }
+.arrow:disabled { opacity: .35; }
+
+/* ---------- Redeemed pile ---------- */
+#pile { overflow-y: auto; padding: 8px 18px 24px; gap: 10px; }
+.used { background: var(--white); color: var(--ink); border: var(--line); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.used b { display: block; font-size: 16px; }
+.used span { font-size: 12.5px; font-weight: 600; opacity: .7; }
+.stamp {
+  font-family: var(--font-display); color: var(--coral); border: 3px double var(--coral); border-radius: 8px; padding: 2px 8px; font-size: 12px; letter-spacing: .08em;
+  transform: rotate(-8deg); white-space: nowrap; flex: none;
+}
+.none { text-align: center; padding: 36px 10px; font-weight: 600; }
+.none b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 21px; margin-bottom: 6px; }
+.corner { margin-top: auto; padding-top: 24px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 600; }
+.corner p { margin: 0; opacity: .85; }
+.linkbtn { background: none; border: 0; padding: 4px 0; text-decoration: underline; font-size: 13px; font-weight: 800; }
+
+/* ---------- Sheets ---------- */
+.veil { position: fixed; inset: 0; background: rgba(27,27,41,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 20; }
+.veil.on { display: flex; }
+.sheet { background: var(--white); color: var(--ink); border: var(--line); border-radius: 26px; box-shadow: 0 8px 0 var(--ink); padding: 26px 22px 22px; width: 100%; max-width: 360px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; max-height: 100%; overflow-y: auto; overflow-x: hidden; }
+.sheet .stamp { font-size: 30px; padding: 4px 16px; border-width: 5px; }
+.sheet h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.sheet p { margin: 0; font-size: 15px; font-weight: 600; }
+.msg { font-size: 14px; background: #eeeef8; border: 2px dashed var(--ink); border-radius: 14px; padding: 10px 12px; text-align: left; width: 100%; user-select: text; -webkit-user-select: text; }
+.sheet .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+a.btn { text-decoration: none; display: inline-block; }
+.clock { font-family: var(--font-display); font-size: 68px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bar { width: 100%; height: 16px; border-radius: 999px; background: var(--white); border: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--peri); transition: width .3s linear; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+#decor { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.flying { position: fixed; z-index: 15; pointer-events: none; margin: 0; border-top: var(--line); border-radius: 6px 6px 22px 22px; }
+
+/* ---------- Motion ---------- */
+.screen { position: relative; z-index: 1; animation: screenIn .55s cubic-bezier(.2,.9,.3,1.15) both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes hop {
+  0%, 52%, 100% { transform: translateY(0) scale(1, 1); }
+  60% { transform: translateY(0) scale(1.09, .9); }
+  74% { transform: translateY(-24px) scale(.95, 1.07) rotate(-3deg); }
+  86% { transform: translateY(0) scale(1.07, .92); }
+  93% { transform: translateY(0) scale(.98, 1.02); }
+}
+@keyframes shiver { 25% { transform: rotate(-6deg) scale(1.03); } 75% { transform: rotate(6deg) scale(1.03); } }
+@keyframes coverPop { 0% { transform: scale(.7) rotate(-10deg); } 55% { transform: scale(1.22) rotate(5deg); } 100% { transform: scale(1.12) rotate(0); } }
+.tag { transform-origin: 14px 50%; animation: swing 3.2s ease-in-out infinite; }
+@keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-1deg); } }
+.prompt { animation: breathe 1.7s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+.letter { animation: letterIn .8s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes letterIn { from { opacity: 0; transform: translateY(70px) rotate(7deg) scale(.9); } to { opacity: 1; transform: rotate(-1.2deg); } }
+.letter p { animation: inkIn .7s ease-out both; animation-delay: calc(var(--i, 0) * .4s + .55s); }
+@keyframes inkIn { from { opacity: 0; filter: blur(4px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
+#note .btn { animation: fadeUp .5s 1s both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes nudge { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 3px; } }
+@keyframes foil { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+.slot.cur .coupon.idle { animation: tug 4.2s ease-in-out 1.6s infinite; }
+@keyframes tug { 0%, 78%, 100% { transform: none; } 84% { transform: translateY(10px) rotate(1.4deg); } 90% { transform: translateY(-2px); } 94% { transform: translateY(4px) rotate(.5deg); } }
+.coupon.fresh { animation: couponIn .6s cubic-bezier(.2,1.5,.4,1) .45s both !important; }
+@keyframes couponIn { from { opacity: 0; transform: translateY(-46px) scaleY(.45); } to { opacity: 1; transform: none; } }
+.coupon.ready .hint { scale: 1.12; transform-origin: 0 50%; }
+.coupon.ready .hint i { display: none; }
+.stub.recoil { animation: recoil .55s cubic-bezier(.2,1.8,.4,1); }
+@keyframes recoil { 0% { transform: translateY(0); } 30% { transform: translateY(-9px) rotate(-1.5deg); } 100% { transform: none; } }
+.stub.recoil .left { animation: pop .5s cubic-bezier(.2,1.8,.4,1) .2s both; }
+@keyframes pop { from { transform: scale(.4); } to { transform: none; } }
+.empty { animation: fadeUp .5s .35s both; }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+
+.btn, .tearbtn, .arrow, .pill { transition: transform .16s cubic-bezier(.3,1.7,.5,1), background-color .2s, color .2s, opacity .2s, box-shadow .16s; }
+.tearbtn:active, .arrow:active { transform: translateY(3px) scale(.95); box-shadow: 0 0 0 var(--ink); }
+.pill:active { transform: scale(.92); }
+.slot.cur .tearbtn { animation: breathe 2.2s ease-in-out infinite; }
+
+.veil.on { animation: veilIn .25s ease-out both; }
+@keyframes veilIn { from { opacity: 0; } }
+.veil.on .sheet { animation: sheetIn .5s cubic-bezier(.2,1.45,.4,1) both; }
+#doneVeil.on .sheet { animation: sheetIn .5s cubic-bezier(.2,1.45,.4,1) both, thump .28s ease-out .68s; }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(70px) scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes thump { 30% { transform: translateY(5px) rotate(.8deg) scale(.985); } 65% { transform: translateY(-2px) rotate(-.4deg); } }
+.veil.on .sheet > * { animation: fadeUp .45s ease-out both; }
+.veil.on .sheet > :nth-child(2) { animation-delay: .22s; }
+.veil.on .sheet > :nth-child(3) { animation-delay: .3s; }
+.veil.on .sheet > :nth-child(4) { animation-delay: .38s; }
+.veil.on .sheet > :nth-child(5) { animation-delay: .46s; }
+.veil.on .sheet > :nth-child(6) { animation-delay: .54s; }
+.veil.on .sheet .stamp { animation: thud .42s cubic-bezier(.3,1.2,.5,1) .3s both; }
+@keyframes thud { 0% { transform: rotate(-22deg) scale(3); opacity: 0; } 70% { transform: rotate(-6deg) scale(.92); opacity: 1; } 100% { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.used { animation: fadeUp .4s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+.clock.beat { animation: beat .32s cubic-bezier(.3,1.8,.5,1); }
+@keyframes beat { 40% { transform: scale(1.07); } }
+
+@media (max-height: 640px) {
+  .coupon h2 { font-size: 25px; } .blurb { font-size: 14.5px; } .coupon { gap: 7px; padding-top: 13px; } .stub { padding-top: 24px; }
+  #intro { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body data-screen="intro">
+<canvas id="decor"></canvas>
+
+<!-- ============ 1. Language choice and the wrapped present ============ -->
+<section class="screen" id="intro">
+  <div class="langpick" role="group" aria-label="Language / 语言">
+    <button class="pill" data-lang="en" aria-pressed="true">English</button>
+    <button class="pill" data-lang="zh" aria-pressed="false">中文</button>
+  </div>
+  <div class="tag" data-t="tag"></div>
+  <button class="gift" id="gift" data-stage="0" data-ta="giftAria">
+    <span class="cover" data-t="cover"></span>
+    <span class="half l"></span><span class="half r"></span>
+    <span class="ribbon v"></span><span class="ribbon h"></span><span class="bow"></span>
+  </button>
+  <p class="prompt" id="giftPrompt"></p>
+  <p class="sub" data-t="sub"></p>
+</section>
+
+<!-- ============ 2. The note ============ -->
+<section class="screen" id="note">
+  <div class="letter" id="letter"></div>
+  <button class="btn" id="openBook" data-t="openBook"></button>
+</section>
+
+<!-- ============ 3. The book ============ -->
+<section class="screen" id="book">
+  <header>
+    <h1><small data-t="edition"></small><span data-t="bookTitle"></span></h1>
+    <div class="bar-top">
+      <div class="tabs" role="tablist">
+        <button class="pill" role="tab" id="tabBook" aria-selected="true" data-t="tabBook"></button>
+        <button class="pill" role="tab" id="tabPile" aria-selected="false"><span data-t="tabPile"></span> <span id="pileCount"></span></button>
+      </div>
+      <button class="pill" id="langFlip" data-ta="langFlipAria"></button>
+    </div>
+  </header>
+
+  <div class="panel on" id="pages">
+    <div class="rail" id="rail" tabindex="0" data-ta="railAria"></div>
+    <div class="pager">
+      <button class="arrow" id="prev" data-ta="prevAria">&lsaquo;</button>
+      <span class="count" id="count"></span>
+      <button class="arrow" id="next" data-ta="nextAria">&rsaquo;</button>
+    </div>
+  </div>
+
+  <div class="panel" id="pile"></div>
+</section>
+
+<!-- Redeemed sheet -->
+<div class="veil" id="doneVeil" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="sheet">
+    <div class="stamp" data-t="stamp"></div>
+    <h3 id="doneTitle"></h3>
+    <p data-t="doneLine"></p>
+    <p class="msg" id="doneMsg"></p>
+    <div class="row">
+      <a class="btn small" id="smsLink" href="#" data-t="sms"></a>
+      <button class="btn small ghost" id="copyMsg"></button>
+    </div>
+    <div class="row">
+      <button class="btn" id="startTimer" hidden data-t="startTimer"></button>
+      <button class="btn ghost" id="doneClose" data-t="backToBook"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Massage timer -->
+<div class="veil" id="timerVeil" role="dialog" aria-modal="true" aria-labelledby="timerTitle">
+  <div class="sheet">
+    <h3 id="timerTitle"></h3>
+    <div class="clock" id="clock">20:00</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <p id="timerLine"></p>
+    <div class="row">
+      <button class="btn ghost small" id="timerHide" data-t="timerHide"></button>
+      <button class="btn ghost small" id="timerEnd"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset confirm -->
+<div class="veil" id="resetVeil" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="sheet">
+    <h3 id="resetTitle" data-t="resetTitle"></h3>
+    <p data-t="resetBody"></p>
+    <div class="row">
+      <button class="btn small" id="resetYes" data-t="resetYes"></button>
+      <button class="btn ghost small" id="resetNo" data-t="resetNo"></button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* =====================================================================
+   EDIT ME: everything personal lives in this block.
+   ===================================================================== */
+const CONFIG = {
+  her: "Demi",
+  from: "Yida",
+  // His mobile number with country code, e.g. "+61400000000". Leave "" and she picks the contact herself.
+  hisPhone: "",
+  note: {
+    en: [
+      "Demi,",
+      "Merry Christmas. This year you get the one thing no shop sells: power over me.",
+      "Inside is a book of vouchers. Tear one out whenever you like and I have to deliver. No excuses, no negotiating, minimal grumbling.",
+      "Use them wisely. Or recklessly. I love you either way."
+    ],
+    zh: [
+      "Demi：",
+      "圣诞快乐。今年送你一样哪里都买不到的东西：对我的支配权。",
+      "里面是一本兑换券。想用的时候就撕一张，我必须兑现。不找借口，不讨价还价，尽量不抱怨。",
+      "省着用，或者随便用。反正我都爱你。"
+    ]
+  },
+  // The surprise hidden under the scratch-off panel.
+  mystery: {
+    en: "A surprise date night, planned entirely by me. You just turn up looking gorgeous. So, as usual.",
+    zh: "一次惊喜约会，全程由我安排。你只需要美美地出现。也就是说，跟平时一样。"
+  }
+};
+
+/* qty = how many she gets. monthly: true means qty refills on the 1st of each month. */
+const VOUCHERS = [
+  { id: "massage", paper: "#fffdf8", qty: 1, monthly: true, timer: true,
+    en: { title: "The 20-Minute Massage", blurb: "Twenty full minutes. No sighing, no \"are we done yet\", no checking the phone.",
+      fine: "Timer starts when the bearer says so. Masseur's thumbs carry no warranty. Refills on the 1st of every month." },
+    zh: { title: "20 分钟按摩券", blurb: "整整二十分钟。不许叹气，不许问「好了没」，不许偷看手机。",
+      fine: "持券人喊开始才计时。按摩师手艺概不保修。每月 1 号自动补发。" } },
+  { id: "dinner", paper: "#f6a091", qty: 1, monthly: true,
+    choices: { en: ["Hot pot", "Hot & sour noodles", "Shin Ramyun", "Duck blood vermicelli soup", "Something else"],
+               zh: ["火锅", "酸辣粉", "辛拉面", "鸭血粉丝汤", "别的，我说了算"] },
+    en: { title: "Dinner of Your Choice", blurb: "You pick, I provide. Cooked, ordered or driven to, whatever it takes.",
+      fine: "Includes one ice-cold Lipton Ice Tea. Husband may not say \"again?\". Refills on the 1st of every month." },
+    zh: { title: "晚餐点菜券", blurb: "你点，我负责。自己做、叫外卖、开车去吃，都行。",
+      fine: "附赠冰镇立顿冰红茶一瓶。老公不得说「又吃这个？」。每月 1 号自动补发。" } },
+  { id: "right", paper: "#c5ccf2", qty: 3,
+    en: { title: "I Was Right", blurb: "Ends one argument on the spot. Husband must say \"you were right\" out loud, with eye contact.",
+      fine: "Smirking by the bearer is permitted and expected. Husband may not mutter afterwards." },
+    zh: { title: "「我是对的」券", blurb: "当场结束一次争论。老公必须看着你的眼睛，大声说出「老婆你是对的」。",
+      fine: "持券人可以得意，而且应该得意。老公事后不得小声嘀咕。" } },
+  { id: "remote", paper: "#fffdf8", qty: 3,
+    en: { title: "Remote Control Dictatorship", blurb: "One whole evening of your shows. Zero commentary from the other end of the sofa.",
+      fine: "Audible sighs count as commentary. So does \"wait, who is that again?\"" },
+    zh: { title: "遥控器独裁券", blurb: "一整晚只看你想看的。沙发另一头零评论。",
+      fine: "叹气算评论。「等等，这人是谁来着？」也算。" } },
+  { id: "breakfast", paper: "#b9d68f", qty: 2,
+    en: { title: "Breakfast in Bed", blurb: "Delivered to your pillow, with coffee, before you have to speak to anyone.",
+      fine: "Chef's competence not guaranteed. Effort is. Crumbs are the chef's problem." },
+    zh: { title: "床上早餐券", blurb: "连咖啡一起送到枕头边，在你需要跟任何人说话之前。",
+      fine: "厨艺不保证，诚意保证。掉在床上的渣由厨师负责。" } },
+  { id: "dishes", paper: "#fffdf8", qty: 2, monthly: true,
+    en: { title: "Get Out of Dishes Free", blurb: "Walk away from the sink. Do not look back. It is handled.",
+      fine: "\"Soaking\" is not a loophole available to the husband. Refills on the 1st of every month." },
+    zh: { title: "免洗碗券", blurb: "离开水槽，不要回头。剩下的有人处理。",
+      fine: "老公不得使用「先泡着」这一漏洞。每月 1 号自动补发。" } },
+  { id: "snack", paper: "#f6a091", qty: 3,
+    en: { title: "Emergency Snack Run", blurb: "Any hour. Any weather. Any craving. No questions asked.",
+      fine: "Husband may attend in pyjamas. Bearer may not judge the pyjamas." },
+    zh: { title: "紧急零食券", blurb: "不限时间，不限天气，不限口味，不问为什么。",
+      fine: "老公可以穿睡衣出门。持券人不得嘲笑睡衣。" } },
+  { id: "nap", paper: "#c5ccf2", qty: 1, monthly: true,
+    en: { title: "Uninterrupted Nap", blurb: "Do Not Disturb, enforced by management. Blanket and silence included.",
+      fine: "Husband will tiptoe. Waking the bearer voids his dessert. Refills on the 1st of every month." },
+    zh: { title: "免打扰午睡券", blurb: "请勿打扰，由管理层强制执行。附赠毯子和安静。",
+      fine: "老公将踮脚走路。吵醒持券人者，取消甜点资格。每月 1 号自动补发。" } },
+  { id: "yes", paper: "#f4b63f", rare: true, qty: 1,
+    en: { title: "Yes Day (Lite)", blurb: "Husband says yes to three requests in one day. Choose with care, or with malice.",
+      fine: "Legal and budget limits apply. Tattoos and puppies need a second signature. One of a kind." },
+    zh: { title: "「好的」日（轻量版）", blurb: "老公一天之内对三个要求说「好」。请慎重选择，或者故意刁难。",
+      fine: "受法律和预算限制。纹身和养狗需二次签字。仅此一张。" } },
+  { id: "favour", paper: "#f4b63f", rare: true, qty: 1,
+    en: { title: "One Big Favour", blurb: "Anything. No explanation required, and no follow-up questions either.",
+      fine: "Non-transferable. Cannot be exchanged for cash. Husband reserves the right to complain quietly. One of a kind." },
+    zh: { title: "一个大忙券", blurb: "什么都行。不用解释，也不许追问。",
+      fine: "不可转让，不可兑现。老公保留小声抱怨的权利。仅此一张。" } },
+  { id: "mystery", paper: "#b9d68f", qty: 1, scratch: true,
+    en: { title: "Mystery Voucher", blurb: "", fine: "Scratch the silver panel with a finger. No coins needed. No refunds on surprises." },
+    zh: { title: "神秘券", blurb: "", fine: "用手指刮开银色涂层。不需要硬币。惊喜概不退换。" } },
+  { id: "wild", paper: "#fffdf8", qty: 2, wild: true,
+    en: { title: "Wild Card", blurb: "Write your own demand. This was a brave thing to put in the book.",
+      fine: "Subject to husband's veto, which he is too scared to use." },
+    zh: { title: "万能空白券", blurb: "自己写一个要求。把这张放进券册，需要很大的勇气。",
+      fine: "老公拥有否决权，但他不敢用。" } }
+];
+
+/* Every other word on screen, in both languages. */
+const STR = {
+  en: {
+    tag: "To Demi, from Yida. Do not open before Christmas. (Fine. Open it.)",
+    giftAria: "Unwrap the present", cover: "Book of Unreasonable Demands",
+    gift0: "Tap to tug the ribbon", gift1: "Now rip the paper", gift2: "Oh. It's a book.",
+    sub: "No shaking. It is not that kind of present.",
+    openBook: "Open the book", edition: "Christmas edition, valid forever", bookTitle: "Demi's Book of Unreasonable Demands",
+    tabBook: "The book", tabPile: "Redeemed", langFlip: "中文", langFlipAria: "切换到中文",
+    railAria: "Vouchers. Swipe sideways to flip, pull a voucher down to tear it out.", prevAria: "Previous voucher", nextAria: "Next voucher",
+    count: (i, n) => "Voucher " + i + " of " + n,
+    goodFor: "Good for one", goodForGold: "Gold edition. Good for one",
+    pull: "Pull down to tear", tearBtn: "Tear it out", letGo: "Let go to tear!", scratchFirst: "Scratch first", scratchHere: "SCRATCH HERE",
+    scratchAria: "Silver scratch panel. Rub to reveal the surprise.",
+    left: (n, monthly) => n + " left" + (monthly ? " this month" : ""), oneOfAKind: "One of a kind", allGone: "All gone", backOnFirst: "Back on the 1st",
+    emptyMonthT: "Torn out for this month", emptyMonthB: d => "A fresh one appears on " + d + ". Patience.",
+    emptyT: "All torn out", emptyRareB: "It was one of a kind. Hope it was worth it.", emptyB: "You used every last one. Respect.",
+    wildPh: "I demand...", wildAria: "Write your own demand", wildMissing: "Write your demand first", pickFirst: "Pick a dinner first", wildName: "Wild Card: ", mysteryName: "Mystery Voucher: ",
+    stamp: "REDEEMED", doneLine: "It is official. Send him this so he cannot claim he never knew:",
+    msg: what => "\u{1F39F}\uFE0F Demi has redeemed: " + what + ". Resistance is futile.",
+    sms: "Text him the bad news", copy: "Copy message", copied: "Copied", copyFail: "Press and hold the text to copy",
+    startTimer: "Start the 20 minutes", backToBook: "Back to the book",
+    timerTitle: "Massage in progress", timerLine: "No pausing. Management has spoken.", timerHide: "Hide the clock", timerEnd: "End early (how generous)",
+    timerDoneTitle: "Time is up", timerDoneLine: "Twenty honest minutes. Tip your masseur with a kiss.", close: "Close",
+    resetTitle: "Reset the whole book?", resetBody: "Every voucher comes back, the redeemed pile is emptied and the present is wrapped again. This cannot be undone.",
+    resetYes: "Reset it", resetNo: "Keep everything",
+    noneT: "Nothing torn out yet", noneB: "Suspiciously restrained. The book is right there.", tornOn: d => "Torn out " + d,
+    reread: "Read the note again", corner: "Husband's corner. Demi, this button is not for you.", resetBtn: "Reset the whole book", showTimer: "Show the massage clock",
+    locale: undefined
+  },
+  zh: {
+    tag: "给 Demi，来自 Yida。圣诞节前不许拆。（好吧，拆吧。）",
+    giftAria: "拆开礼物", cover: "无理取闹券册",
+    gift0: "点一下，扯掉丝带", gift1: "再点一下，撕开包装纸", gift2: "哦，是一本券册。",
+    sub: "不许摇。不是那种礼物。",
+    openBook: "打开券册", edition: "圣诞特别版 · 永久有效", bookTitle: "Demi 的无理取闹券册",
+    tabBook: "券册", tabPile: "已兑换", langFlip: "EN", langFlipAria: "Switch to English",
+    railAria: "兑换券。左右滑动翻页，把券往下拉就能撕下来。", prevAria: "上一张", nextAria: "下一张",
+    count: (i, n) => "第 " + i + " 张 · 共 " + n + " 张",
+    goodFor: "凭券兑换一次", goodForGold: "金券 · 凭券兑换一次",
+    pull: "往下拉，撕下来", tearBtn: "撕下这张", letGo: "松手就撕！", scratchFirst: "先刮开", scratchHere: "刮 这 里",
+    scratchAria: "银色刮刮层。用手指刮开，揭晓惊喜。",
+    left: (n, monthly) => (monthly ? "本月剩 " : "剩 ") + n + " 张", oneOfAKind: "仅此一张", allGone: "用完了", backOnFirst: "下月 1 号补发",
+    emptyMonthT: "这个月的已经撕掉了", emptyMonthB: d => "新的一张会在 " + d + " 出现。耐心点。",
+    emptyT: "全撕完了", emptyRareB: "这张独一无二。希望值得。", emptyB: "一张不剩，佩服。",
+    wildPh: "我要求……", wildAria: "写下你自己的要求", wildMissing: "先写下你的要求", pickFirst: "先选一样", wildName: "万能空白券：", mysteryName: "神秘券：",
+    stamp: "已兑换", doneLine: "正式生效。把这条发给他，省得他说不知道：",
+    msg: what => "\u{1F39F}\uFE0F Demi 兑换了：" + what + "。反抗无效。",
+    sms: "把坏消息发给他", copy: "复制消息", copied: "已复制", copyFail: "长按文字即可复制",
+    startTimer: "开始计时 20 分钟", backToBook: "回到券册",
+    timerTitle: "按摩进行中", timerLine: "不许暂停。管理层说了算。", timerHide: "隐藏计时", timerEnd: "提前结束（真大方）",
+    timerDoneTitle: "时间到", timerDoneLine: "整整二十分钟。请用一个吻给按摩师小费。", close: "关闭",
+    resetTitle: "要重置整本券册吗？", resetBody: "所有券都会回来，已兑换记录清空，礼物重新包好。此操作无法撤销。",
+    resetYes: "重置", resetNo: "全部保留",
+    noneT: "还一张都没撕", noneB: "克制得可疑。券册就在那儿。", tornOn: d => "撕于 " + d,
+    reread: "再读一遍那封信", corner: "老公专区。Demi，这个按钮不是给你的。", resetBtn: "重置整本券册", showTimer: "显示按摩计时",
+    locale: "zh-CN"
+  }
+};
+
+/* ===================================================================== */
+const KEY = "demi-voucher-book-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let state = { unwrapped: false, log: [], scratched: false, wildDraft: "", timerEnd: 0, lang: "", picks: {} };
+let lang = "en", timerDone = false;
+const T = (k, ...a) => { const v = STR[lang][k]; return typeof v === "function" ? v(...a) : v; };
+const V = v => v[lang] || v.en;
+/* What a redeemed entry is called: the title, plus the typed wish or the chosen option. */
+function entryName(v, e) {
+  if (!v) return e.id;
+  if (e.wish) return T("wildName") + e.wish;
+  if (v.choices && e.pick != null) return V(v).title + (lang === "zh" ? "：" : ": ") + V(v.choices)[e.pick];
+  return V(v).title;
+}
+
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && typeof s === "object" ? s : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: carry on in memory */ } }
+
+const monthKey = t => { const d = new Date(t); return d.getFullYear() + "-" + d.getMonth(); };
+function remaining(v) {
+  const now = Date.now();
+  const used = state.log.filter(e => e.id === v.id && (!v.monthly || monthKey(e.at) === monthKey(now))).length;
+  return Math.max(0, v.qty - used);
+}
+function leftLabel(v, n) {
+  if (v.rare || (v.qty === 1 && !v.monthly)) return n ? T("oneOfAKind") : T("allGone");
+  if (!n) return v.monthly ? T("backOnFirst") : T("allGone");
+  return T("left", n, v.monthly);
+}
+function refillDate() {
+  const d = new Date(); const n = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  return n.toLocaleDateString(T("locale"), { day: "numeric", month: "long" });
+}
+
+/* ---------- Language ---------- */
+function applyLang() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T(e.dataset.t); });
+  document.querySelectorAll("[data-ta]").forEach(e => e.setAttribute("aria-label", T(e.dataset.ta)));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("langFlip").textContent = T("langFlip");
+  $("giftPrompt").textContent = T("gift" + $("gift").dataset.stage);
+  $("copyMsg").textContent = T("copy");
+  timerTexts(); renderNote(); renderRail(); renderPile(); setupScratch(); updatePager();
+}
+function setLang(l) { lang = l === "zh" ? "zh" : "en"; state.lang = lang; save(); applyLang(); }
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); chime([lang === "zh" ? 784 : 659]); }));
+$("langFlip").addEventListener("click", () => setLang(lang === "zh" ? "en" : "zh"));
+
+/* ---------- Sound (only ever called from a tap or drag) ---------- */
+let ac;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; } catch (e) { return null; } }
+function tearSound() {
+  const a = audio(); if (!a) return;
+  try {
+    const len = Math.floor(a.sampleRate * 0.38), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (0.5 + 0.5 * Math.sin(i / 37)) * Math.pow(1 - i / len, 1.4);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; f.type = "bandpass"; f.frequency.setValueAtTime(1400, a.currentTime); f.frequency.exponentialRampToValueAtTime(5200, a.currentTime + 0.35); f.Q.value = 0.7;
+    g.gain.value = 0.55; src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  } catch (e) {}
+}
+function chime(notes) {
+  const a = audio(); if (!a) return;
+  try {
+    notes.forEach((hz, i) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.16;
+      o.type = "triangle"; o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.75);
+    });
+  } catch (e) {}
+}
+
+/* ---------- Particles: confetti, paper crumbs, sparkles ---------- */
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const P = []; let pOn = false, pLast = 0;
+function heart(x, s) { x.beginPath(); x.moveTo(0, s * 0.35); x.bezierCurveTo(-s * 0.9, -s * 0.25, -s * 0.45, -s * 0.85, 0, -s * 0.35); x.bezierCurveTo(s * 0.45, -s * 0.85, s * 0.9, -s * 0.25, 0, s * 0.35); x.fill(); }
+function star(x, s) { x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * 0.35 : s, a = i * Math.PI / 4; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); }
+function spawn(list) {
+  if (reduced) return;
+  P.push(...list);
+  if (pOn) return; pOn = true;
+  const c = $("confetti"), dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+  pLast = performance.now(); requestAnimationFrame(pFrame);
+}
+function pFrame(t) {
+  const x = $("confetti").getContext("2d"), k = Math.min(2.5, (t - pLast) / 16.7); pLast = t;
+  x.clearRect(0, 0, innerWidth, innerHeight);
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i]; p.age += k;
+    const d = Math.pow(p.drag, k); p.vy += p.g * k; p.vx *= d; p.vy *= d;
+    p.x += (p.vx + Math.sin(p.age * 0.12 + p.ph) * p.sway) * k; p.y += p.vy * k; p.r += p.vr * k;
+    if (p.age > p.life || p.y > innerHeight + 40) { P.splice(i, 1); continue; }
+    x.save(); x.globalAlpha = Math.max(0, Math.min(1, (p.life - p.age) / 18)); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+    if (p.shape === "heart") heart(x, p.s);
+    else if (p.shape === "star") star(x, p.s * (0.6 + 0.4 * Math.sin(p.age * 0.4 + p.ph)));
+    else if (p.shape === "dot") { x.beginPath(); x.arc(0, 0, p.s / 2, 0, 7); x.fill(); }
+    else { x.scale(1, Math.cos(p.age * 0.2 + p.ph)); x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s / 1.5); }
+    x.restore();
+  }
+  if (P.length) requestAnimationFrame(pFrame); else pOn = false;
+}
+const bit = o => Object.assign({ vx: 0, vy: 0, g: 0.35, drag: 0.985, s: 8, r: rnd(0, 6), vr: rnd(-0.25, 0.25), c: "#fff", shape: "rect", life: 170, age: 0, ph: rnd(0, 6), sway: 0 }, o);
+const PARTY = ["#f4b63f", "#ea7362", "#86ad57", "#c5ccf2", "#fffdf8", "#1b1b29", "#7c86cc"];
+function confetti() {
+  const W = innerWidth, H = innerHeight, list = [];
+  for (let i = 0; i < 160; i++) {
+    const side = i % 3, x = side === 0 ? -10 : side === 1 ? W + 10 : W / 2 + rnd(-40, 40), y = side === 2 ? H * 0.45 : H * 0.82;
+    const ang = side === 0 ? rnd(-1.4, -0.8) : side === 1 ? rnd(-2.35, -1.75) : rnd(-2.7, -0.45), sp = side === 2 ? rnd(5, 13) : rnd(12, 22);
+    list.push(bit({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, s: rnd(7, 13), c: pick(PARTY), shape: pick(["rect", "rect", "rect", "dot", "heart"]), life: rnd(150, 230), sway: rnd(0, 1.2) }));
+  }
+  spawn(list);
+}
+function crumbs(x, y, w, c, n) {
+  spawn(Array.from({ length: n || 28 }, () => bit({ x: x + rnd(0, w), y: y + rnd(-2, 2), vx: rnd(-2.5, 2.5), vy: rnd(-4.5, 1), s: rnd(3, 6.5), c, life: rnd(40, 85), g: 0.3 })));
+}
+function sparkle(x, y, n) {
+  spawn(Array.from({ length: n || 24 }, () => { const a = rnd(0, 6.28), sp = rnd(2, 9);
+    return bit({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0.05, drag: 0.93, s: rnd(5, 11), c: pick(["#fffdf8", "#1b1b29", "#ea7362"]), shape: "star", life: rnd(35, 70), vr: 0.1 }); }));
+}
+
+/* ---------- Intro and note ---------- */
+function show(screen) {
+  document.body.dataset.screen = screen;
+  if (screen === "book") { depth(); requestAnimationFrame(() => { setupScratch(); updatePager(); }); }
+}
+$("gift").addEventListener("click", () => {
+  const g = $("gift"), stage = +g.dataset.stage, b = g.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+  if (stage === 0) { g.dataset.stage = 1; chime([660]); buzz(10); sparkle(cx, b.top, 16); }
+  else if (stage === 1) {
+    g.dataset.stage = 2; tearSound(); buzz([20, 40, 30]); crumbs(b.left, cy, b.width, "#ea7362", 44); sparkle(cx, cy, 30);
+    setTimeout(() => { confetti(); show("note"); }, reduced ? 0 : 1300);
+  }
+  $("giftPrompt").textContent = T("gift" + g.dataset.stage);
+});
+function renderNote() {
+  $("letter").innerHTML = V(CONFIG.note).map((p, i) => '<p style="--i:' + i + '">' + esc(p) + "</p>").join("") +
+    '<p class="sign" style="--i:' + V(CONFIG.note).length + '">' + esc(CONFIG.from) + "</p>";
+}
+$("openBook").addEventListener("click", () => { state.unwrapped = true; save(); chime([523, 784]); show("book"); });
+
+/* ---------- Tickets ---------- */
+function ticketHTML(v, i) {
+  const n = remaining(v), serial = "No. " + String(i + 1).padStart(3, "0"), t = V(v);
+  let body;
+  if (!n) {
+    body = '<div class="empty"><b>' + esc(v.monthly ? T("emptyMonthT") : T("emptyT")) + "</b><span>" +
+      esc(v.monthly ? T("emptyMonthB", refillDate()) : (v.rare ? T("emptyRareB") : T("emptyB"))) + "</span></div>";
+  } else {
+    let middle = '<p class="blurb">' + esc(t.blurb) + "</p>";
+    if (v.wild) middle += '<input class="wild" id="wildText" type="text" maxlength="80" autocomplete="off" placeholder="' + esc(T("wildPh")) + '" aria-label="' + esc(T("wildAria")) + '">';
+    if (v.choices) middle += '<div class="chips">' + V(v.choices).map((c, k) => '<button class="chip" data-pick="' + k + '" aria-pressed="' + ((state.picks || {})[v.id] === k) + '">' + esc(c) + "</button>").join("") + "</div>";
+    if (v.scratch) middle = '<div class="scratch"><p class="blurb">' + esc(V(CONFIG.mystery)) + "</p>" + (state.scratched ? "" : '<canvas aria-label="' + esc(T("scratchAria")) + '"></canvas>') + "</div>";
+    const locked = v.scratch && !state.scratched;
+    body = '<div class="coupon' + (locked ? "" : " idle") + '" data-id="' + v.id + '">' +
+      '<p class="eyebrow">' + esc(v.rare ? T("goodForGold") : T("goodFor")) + "</p>" +
+      "<h2>" + esc(t.title) + "</h2>" + middle +
+      '<p class="fine">' + esc(t.fine) + "</p>" +
+      '<div class="tearrow"><span class="hint">' + (locked ? esc(T("scratchFirst")) : "<i></i>" + esc(T("pull"))) + "</span>" +
+      '<button class="tearbtn" data-tear="' + v.id + '"' + (locked ? " hidden" : "") + ">" + esc(T("tearBtn")) + "</button></div></div>";
+  }
+  return '<article class="ticket' + (v.rare ? " rare" : "") + '" style="--paper:' + v.paper + '" aria-label="' + esc(t.title) + '">' +
+    '<div class="stub"><span class="serial">' + serial + '</span><span class="left">' + esc(leftLabel(v, n)) + "</span></div>" + body + "</article>";
+}
+function renderTicket(id, fresh) {
+  const i = VOUCHERS.findIndex(v => v.id === id), slot = $("rail").children[i];
+  slot.innerHTML = ticketHTML(VOUCHERS[i], i);
+  if (fresh) {
+    const c = slot.querySelector(".coupon");
+    if (c) { c.classList.add("fresh"); c.addEventListener("animationend", e => { if (e.target === c) c.classList.remove("fresh"); }); }
+    slot.querySelector(".stub").classList.add("recoil");
+  }
+  if (id === "wild") { const w = $("wildText"); if (w) w.value = state.wildDraft || ""; }
+  if (id === "mystery") setupScratch();
+  depth();
+}
+function renderRail() {
+  $("rail").innerHTML = VOUCHERS.map((v, i) => '<div class="slot">' + ticketHTML(v, i) + "</div>").join("");
+  const w = $("wildText"); if (w) w.value = state.wildDraft || "";
+}
+/* Neighbouring tickets shrink and lean away as the book is flipped. */
+function depth() {
+  const r = $("rail"), w = r.clientWidth || 1;
+  [...r.children].forEach((s, i) => {
+    const d = (i * w - r.scrollLeft) / w, a = Math.abs(d), t = s.firstElementChild;
+    s.classList.toggle("cur", a < 0.5);
+    if (reduced || !t || a > 1.6) return;
+    t.style.transform = "scale(" + (1 - Math.min(0.14, a * 0.14)).toFixed(3) + ") rotate(" + (d * 5).toFixed(2) + "deg)";
+    t.style.opacity = (1 - Math.min(0.45, a * 0.45)).toFixed(2);
+  });
+}
+function current() { const r = $("rail"); return Math.round(r.scrollLeft / Math.max(1, r.clientWidth)); }
+function updatePager() {
+  const i = Math.min(VOUCHERS.length - 1, Math.max(0, current()));
+  $("count").textContent = T("count", i + 1, VOUCHERS.length);
+  $("prev").disabled = i === 0; $("next").disabled = i === VOUCHERS.length - 1;
+  depth();
+}
+function go(d) { const r = $("rail"); r.scrollTo({ left: (current() + d) * r.clientWidth, behavior: reduced ? "auto" : "smooth" }); }
+$("rail").addEventListener("scroll", updatePager, { passive: true });
+$("prev").addEventListener("click", () => go(-1));
+$("next").addEventListener("click", () => go(1));
+addEventListener("keydown", e => {
+  if (document.body.dataset.screen !== "book" || e.target.matches("input") || document.querySelector(".veil.on")) return;
+  if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1);
+});
+addEventListener("resize", updatePager);
+$("rail").addEventListener("input", e => { if (e.target.id === "wildText") { state.wildDraft = e.target.value; save(); } });
+
+/* ---------- Tearing ---------- */
+let drag = null;
+const TEAR_AT = 105;
+$("rail").addEventListener("pointerdown", e => {
+  const coupon = e.target.closest(".coupon");
+  if (!coupon || e.target.closest("button, input, canvas") || coupon.querySelector("canvas")) return;
+  const hint = coupon.querySelector(".hint");
+  drag = { el: coupon, id: coupon.dataset.id, x: e.clientX, y: e.clientY, dy: 0, pid: e.pointerId, hint, hintHTML: hint.innerHTML, ready: false, side: 0 };
+  coupon.classList.remove("snap", "idle", "fresh");
+  try { coupon.setPointerCapture(e.pointerId); } catch (err) {}
+});
+$("rail").addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag.dy = Math.max(0, e.clientY - drag.y);
+  const dx = e.clientX - drag.x, p = Math.min(1, drag.dy / TEAR_AT);
+  // The corner that tears first is decided once, early in the pull.
+  if (!drag.side && drag.dy > 10) { drag.side = dx >= 0 ? 1 : -1; drag.el.style.transformOrigin = drag.side > 0 ? "0 0" : "100% 0"; }
+  const tilt = drag.side * (1.5 + p * 11) * Math.min(1, drag.dy / 24);
+  drag.el.style.transform = "translate(" + (dx * 0.12).toFixed(1) + "px," + (drag.dy * 0.8).toFixed(1) + "px) rotate(" + tilt.toFixed(2) + "deg)";
+  const ready = drag.dy > TEAR_AT;
+  if (ready !== drag.ready) {
+    drag.ready = ready; drag.el.classList.toggle("ready", ready);
+    if (ready) { drag.hint.textContent = T("letGo"); buzz(12); } else drag.hint.innerHTML = drag.hintHTML;
+  }
+});
+function endDrag(e, cancelled) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  if (!cancelled && d.dy > TEAR_AT) return tear(d.id, d.el);
+  d.el.classList.remove("ready"); d.hint.innerHTML = d.hintHTML;
+  d.el.classList.add("snap"); d.el.style.transform = "";
+  setTimeout(() => { if (d.el.isConnected && !drag) { d.el.style.transformOrigin = ""; d.el.classList.add("idle"); } }, 400);
+}
+$("rail").addEventListener("pointerup", e => endDrag(e, false));
+$("rail").addEventListener("pointercancel", e => endDrag(e, true));
+$("rail").addEventListener("click", e => {
+  const chip = e.target.closest("[data-pick]");
+  if (chip) {
+    const c = chip.closest(".coupon"); state.picks = state.picks || {}; state.picks[c.dataset.id] = +chip.dataset.pick; save(); chime([740]);
+    c.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x === chip));
+    c.querySelector(".hint").innerHTML = "<i></i>" + esc(T("pull"));
+    return;
+  }
+  const b = e.target.closest("[data-tear]"); if (!b) return;
+  tear(b.dataset.tear, b.closest(".coupon"));
+});
+
+function tear(id, el) {
+  const v = VOUCHERS.find(x => x.id === id);
+  if (!v || !remaining(v)) return;
+  let wish = "";
+  if (v.wild) {
+    wish = (state.wildDraft || "").trim();
+    if (!wish) {
+      el.classList.remove("ready"); el.classList.add("snap"); el.style.transform = "";
+      const h = el.querySelector(".hint"); h.innerHTML = "<i></i>" + esc(T("pull"));
+      const w = $("wildText"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); w.placeholder = T("wildMissing"); w.focus();
+      return;
+    }
+  }
+  let pick = null;
+  if (v.choices) {
+    pick = (state.picks || {})[id];
+    if (pick == null) {
+      el.classList.remove("ready"); el.classList.add("snap"); el.style.transform = "";
+      el.querySelector(".hint").textContent = T("pickFirst");
+      const ch = el.querySelector(".chips"); ch.classList.remove("shake"); void ch.offsetWidth; ch.classList.add("shake");
+      return;
+    }
+  }
+  tearSound(); buzz([18, 40, 30]);
+  // Paper crumbs fly off the perforation, and the torn coupon flutters off the page as a free-floating copy.
+  const sr = el.previousElementSibling.getBoundingClientRect(), paper = getComputedStyle(el).backgroundColor;
+  crumbs(sr.left, sr.bottom, sr.width, paper);
+  if (!reduced && el.animate) {
+    const fly = el.cloneNode(true), from = el.style.transform || "none", dir = Math.random() > 0.5 ? 1 : -1, fall = innerHeight - sr.bottom + 160;
+    fly.classList.add("flying"); fly.classList.remove("snap", "idle", "fresh", "ready");
+    fly.style.left = sr.left + "px"; fly.style.top = sr.bottom + "px"; fly.style.width = sr.width + "px"; fly.style.backgroundColor = paper;
+    const typed = fly.querySelector("input"); if (typed) typed.value = wish;
+    document.body.appendChild(fly);
+    fly.animate([
+      { transform: from, offset: 0 },
+      { transform: "translate(" + dir * 28 + "px,-30px) rotate(" + dir * -8 + "deg) scale(1.05)", offset: 0.2, easing: "ease-in-out" },
+      { transform: "translate(" + dir * -34 + "px," + fall * 0.45 + "px) rotate(" + dir * 15 + "deg)", offset: 0.6, easing: "ease-in" },
+      { transform: "translate(" + dir * 54 + "px," + fall + "px) rotate(" + dir * -26 + "deg)", offset: 1 }
+    ], { duration: 1000, easing: "ease-out", fill: "forwards" }).onfinish = () => fly.remove();
+  }
+  const entry = { id: v.id, at: Date.now(), wish, pick };
+  state.log.push(entry);
+  if (v.wild) state.wildDraft = "";
+  if (v.choices) delete state.picks[id];
+  save();
+  renderTicket(id, true); renderPile();
+  setTimeout(() => { confetti(); openDone(v, entry); }, reduced ? 0 : 700);
+}
+
+/* ---------- Redeemed sheet ---------- */
+let lastMsg = "";
+function openDone(v, entry) {
+  const what = v.scratch ? T("mysteryName") + V(CONFIG.mystery) : entryName(v, entry);
+  lastMsg = T("msg", what);
+  $("doneTitle").textContent = v.wild ? entry.wish : (v.choices ? V(v.choices)[entry.pick] : V(v).title);
+  $("doneMsg").textContent = lastMsg;
+  const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "&" : "?";
+  $("smsLink").href = "sms:" + CONFIG.hisPhone + sep + "body=" + encodeURIComponent(lastMsg);
+  $("copyMsg").textContent = T("copy");
+  $("startTimer").hidden = !v.timer;
+  $("doneVeil").classList.add("on");
+  $("doneClose").focus();
+}
+$("copyMsg").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lastMsg); $("copyMsg").textContent = T("copied"); }
+  catch (e) { $("copyMsg").textContent = T("copyFail"); }
+});
+$("doneClose").addEventListener("click", () => $("doneVeil").classList.remove("on"));
+$("startTimer").addEventListener("click", () => {
+  state.timerEnd = Date.now() + 20 * 60 * 1000; save(); audio();
+  $("doneVeil").classList.remove("on"); openTimer();
+});
+
+/* ---------- Massage timer ---------- */
+let tick = null;
+function timerTexts() {
+  $("timerTitle").textContent = T(timerDone ? "timerDoneTitle" : "timerTitle");
+  $("timerLine").textContent = T(timerDone ? "timerDoneLine" : "timerLine");
+  $("timerEnd").textContent = T(timerDone ? "close" : "timerEnd");
+}
+function openTimer() {
+  timerDone = false; timerTexts();
+  $("timerVeil").classList.add("on");
+  clearInterval(tick); tick = setInterval(drawTimer, 250); drawTimer();
+}
+function drawTimer() {
+  const left = state.timerEnd - Date.now();
+  if (left <= 0) {
+    clearInterval(tick); tick = null;
+    if (state.timerEnd) { state.timerEnd = 0; save(); chime([523, 659, 784, 1047]); confetti(); buzz([60, 60, 60]); }
+    $("clock").textContent = "00:00"; $("barFill").style.width = "100%";
+    timerDone = true; timerTexts();
+    return;
+  }
+  const s = Math.ceil(left / 1000);
+  const txt = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"), ck = $("clock");
+  if (ck.textContent !== txt) { ck.textContent = txt; ck.classList.remove("beat"); void ck.offsetWidth; ck.classList.add("beat"); }
+  $("barFill").style.width = (100 - left / 12000) + "%";
+}
+$("timerHide").addEventListener("click", () => $("timerVeil").classList.remove("on"));
+$("timerEnd").addEventListener("click", () => { clearInterval(tick); tick = null; state.timerEnd = 0; save(); $("timerVeil").classList.remove("on"); renderPile(); });
+
+/* ---------- Scratch-off ---------- */
+function setupScratch() {
+  const c = document.querySelector(".scratch canvas"); if (!c || c.dataset.ready) return;
+  const r = c.getBoundingClientRect(); if (r.width < 10) return;
+  c.dataset.ready = "1";
+  const dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, "#b9bcc0"); g.addColorStop(0.5, "#e3e5e7"); g.addColorStop(1, "#a4a8ad");
+  x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "rgba(27,27,41,.75)"; x.font = "800 " + 14 * dpr + "px Nunito, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(T("scratchHere"), c.width / 2, c.height / 2);
+  x.globalCompositeOperation = "destination-out"; x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = 30 * dpr;
+  let last = null;
+  const pt = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]; };
+  c.addEventListener("pointerdown", e => { last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (err) {} x.beginPath(); x.arc(last[0], last[1], 15 * dpr, 0, 7); x.fill(); });
+  c.addEventListener("pointermove", e => { if (!last) return; const p = pt(e); x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke(); last = p; });
+  const up = () => {
+    if (!last) return; last = null;
+    const d = x.getImageData(0, 0, c.width, c.height).data; let clear = 0, n = 0;
+    for (let i = 3; i < d.length; i += 64) { n++; if (d[i] < 40) clear++; }
+    if (clear / n > 0.5) {
+      state.scratched = true; save(); chime([659, 880, 1175]); buzz(15);
+      const b = c.getBoundingClientRect(); sparkle(b.left + b.width / 2, b.top + b.height / 2, 34); confetti();
+      c.classList.add("gone"); setTimeout(() => renderTicket("mystery", true), reduced ? 0 : 520);
+    }
+  };
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+}
+
+/* ---------- Redeemed pile ---------- */
+function renderPile() {
+  $("pileCount").textContent = state.log.length ? "(" + state.log.length + ")" : "";
+  const rows = state.log.slice().reverse().map((e, i) => {
+    const v = VOUCHERS.find(x => x.id === e.id);
+    const name = entryName(v, e);
+    const when = new Date(e.at).toLocaleDateString(T("locale"), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return '<div class="used" style="--i:' + Math.min(i, 8) + '"><div><b>' + esc(name) + "</b><span>" + esc(T("tornOn", when)) + '</span></div><div class="stamp">' + esc(T("stamp")) + "</div></div>";
+  }).join("");
+  const running = state.timerEnd > Date.now() ? '<button class="btn small" id="showTimer">' + esc(T("showTimer")) + "</button>" : "";
+  $("pile").innerHTML = running + (rows || '<div class="none"><b>' + esc(T("noneT")) + "</b>" + esc(T("noneB")) + "</div>") +
+    '<div class="corner"><button class="linkbtn" id="rereadNote">' + esc(T("reread")) + "</button>" +
+    "<p>" + esc(T("corner")) + "</p>" +
+    '<button class="linkbtn" id="resetBook">' + esc(T("resetBtn")) + "</button></div>";
+}
+$("pile").addEventListener("click", e => {
+  if (e.target.id === "rereadNote") show("note");
+  if (e.target.id === "resetBook") $("resetVeil").classList.add("on");
+  if (e.target.id === "showTimer") openTimer();
+});
+$("resetNo").addEventListener("click", () => $("resetVeil").classList.remove("on"));
+$("resetYes").addEventListener("click", () => {
+  state = { unwrapped: false, log: [], scratched: false, wildDraft: "", timerEnd: 0, lang, picks: {} }; save();
+  $("resetVeil").classList.remove("on"); $("gift").dataset.stage = 0;
+  applyLang(); tab("book"); $("rail").scrollLeft = 0; show("intro");
+});
+
+function tab(which) {
+  const book = which === "book";
+  $("pages").classList.toggle("on", book); $("pile").classList.toggle("on", !book);
+  $("tabBook").setAttribute("aria-selected", book); $("tabPile").setAttribute("aria-selected", !book);
+  if (book) { depth(); requestAnimationFrame(() => { setupScratch(); updatePager(); }); }
+}
+$("tabBook").addEventListener("click", () => tab("book"));
+$("tabPile").addEventListener("click", () => { renderPile(); tab("pile"); });
+
+/* ---------- Drifting plus signs and rings behind everything ---------- */
+(function decor() {
+  if (reduced) return;
+  const c = $("decor"), x = c.getContext("2d"); let W = 1, H = 1;
+  const size = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight || 1; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener("resize", size);
+  const F = Array.from({ length: 26 }, (_, i) => ({ x: rnd(0, 1), y: rnd(0, 1), s: rnd(5, 11), v: rnd(0.12, 0.4), ph: rnd(0, 6), kind: i % 3, white: i % 2 === 0 }));
+  let last = performance.now();
+  (function frame(t) {
+    const k = Math.min(3, (t - last) / 16.7); last = t; x.clearRect(0, 0, W, H);
+    x.lineWidth = 2.5; x.lineCap = "round";
+    for (const p of F) {
+      p.y += p.v * k / H; p.ph += 0.012 * k; if (p.y > 1.04) { p.y = -0.04; p.x = rnd(0, 1); }
+      const px = p.x * W + Math.sin(p.ph) * 12, py = p.y * H, s = p.s * (0.85 + 0.15 * Math.sin(p.ph * 3));
+      x.globalAlpha = p.white ? 0.85 : 0.5; x.strokeStyle = x.fillStyle = p.white ? "#fffdf8" : "#1b1b29";
+      x.beginPath();
+      if (p.kind === 0) { x.moveTo(px - s, py); x.lineTo(px + s, py); x.moveTo(px, py - s); x.lineTo(px, py + s); x.stroke(); }
+      else if (p.kind === 1) { x.arc(px, py, s * 0.7, 0, 7); x.stroke(); }
+      else { x.arc(px, py, s * 0.3, 0, 7); x.fill(); }
+    }
+    requestAnimationFrame(frame);
+  })(last);
+})();
+
+/* ---------- Boot ---------- */
+function start(carried) {
+  const s = loadLocal() || (carried && carried.state);
+  if (s) state = Object.assign(state, s, { log: Array.isArray(s.log) ? s.log : [] });
+  lang = state.lang === "zh" || state.lang === "en" ? state.lang : (/^zh/i.test(navigator.language || "") ? "zh" : "en");
+  applyLang();
+  show(state.unwrapped ? "book" : "intro");
+  if (state.timerEnd > Date.now()) openTimer(); else if (state.timerEnd) { state.timerEnd = 0; save(); }
+}
+window.claude?.hot?.snapshot?.(() => ({ state }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
