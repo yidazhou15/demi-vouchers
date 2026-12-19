@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demi's book of unreasonable demands</title>
+<title>Demi's Christmas Present</title>
 <meta name="claude:search" content="A Christmas gift voucher book for a phone, in English and Chinese. You pick a language, unwrap a present, read a note, then flip through coupons and drag one down to tear it out and redeem it, with confetti, a scratch-off mystery coupon, gold one-off coupons, a 20-minute massage timer and a list of redeemed coupons. Flat cartoon look with thick dark outlines in mustard yellow, periwinkle and coral. Also called a love coupon book.">
 <meta name="theme-color" content="#f4b63f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Demi's Vouchers">
+<meta name="apple-mobile-web-app-title" content="Demi's Christmas Present">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,6 +60,7 @@ body[data-screen="book"] #book { display: flex; }
 .langpick { display: flex; gap: 8px; }
 .pill { border: var(--line); background: var(--white); color: var(--ink); border-radius: 999px; padding: 7px 16px; font-weight: 800; font-size: 15px; }
 .pill[aria-pressed="true"], .pill[aria-selected="true"] { background: var(--ink); color: var(--white); }
+.appname { font-family: var(--font-display); font-size: 27px; line-height: 1.1; margin: 0; text-wrap: balance; color: var(--white); text-shadow: 0 2.5px 0 var(--ink), 0 0 1px var(--ink); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
 .tag {
   font-family: var(--font-hand); font-size: 25px; line-height: 1.15; color: var(--ink);
   background: var(--white); border: var(--line); padding: 10px 18px 10px 32px; border-radius: 12px;
@@ -67,7 +68,9 @@ body[data-screen="book"] #book { display: flex; }
 }
 :lang(zh-Hans) .tag { font-size: 19px; line-height: 1.35; }
 .tag::before { content: ""; position: absolute; left: 10px; top: 50%; width: 11px; height: 11px; margin-top: -6px; border-radius: 50%; background: var(--bg); border: var(--line); }
-.gift { position: relative; width: 210px; height: 190px; border: 0; padding: 0; background: none; margin-top: 26px; }
+.gift.dragging { animation: none !important; }
+.gift.dragging .bow, .gift.dragging .half { transition: none; }
+.gift { touch-action: none; user-select: none; -webkit-user-select: none; position: relative; width: 210px; height: 190px; border: 0; padding: 0; background: none; margin-top: 26px; }
 .gift .cover {
   position: absolute; inset: 12px; border-radius: 14px; background: var(--white); color: var(--ink);
   display: flex; align-items: center; justify-content: center; padding: 14px;
@@ -293,6 +296,7 @@ a.btn { text-decoration: none; display: inline-block; }
     <button class="pill" data-lang="en" aria-pressed="true">English</button>
     <button class="pill" data-lang="zh" aria-pressed="false">中文</button>
   </div>
+  <p class="appname" data-t="appName"></p>
   <div class="tag" data-t="tag"></div>
   <button class="gift" id="gift" data-stage="0" data-ta="giftAria">
     <span class="cover" data-t="cover"></span>
@@ -484,9 +488,10 @@ const VOUCHERS = [
 /* Every other word on screen, in both languages. */
 const STR = {
   en: {
+    appName: "Demi's Christmas Present",
     tag: "To Demi, from Yida. Do not open before Christmas. (Fine. Open it.)",
     giftAria: "Unwrap the present", cover: "Book of Unreasonable Demands",
-    gift0: "Tap to tug the ribbon", gift1: "Now rip the paper", gift2: "Oh. It's a book.",
+    gift0: "Pull the bow to untie it", gift1: "Now swipe to rip the paper", gift2: "Oh. It's a book.",
     sub: "No shaking. It is not that kind of present.",
     openBook: "Open the book", edition: "Christmas edition, valid forever", bookTitle: "Demi's Book of Unreasonable Demands",
     tabBook: "The book", tabPile: "Redeemed", langFlip: "中文", langFlipAria: "切换到中文",
@@ -512,9 +517,10 @@ const STR = {
     locale: undefined
   },
   zh: {
+    appName: "Demi 的圣诞礼物",
     tag: "给 Demi，来自 Yida。圣诞节前不许拆。（好吧，拆吧。）",
     giftAria: "拆开礼物", cover: "无理取闹券册",
-    gift0: "点一下，扯掉丝带", gift1: "再点一下，撕开包装纸", gift2: "哦，是一本券册。",
+    gift0: "拉一下蝴蝶结，解开丝带", gift1: "再划一下，撕开包装纸", gift2: "哦，是一本券册。",
     sub: "不许摇。不是那种礼物。",
     openBook: "打开券册", edition: "圣诞特别版 · 永久有效", bookTitle: "Demi 的无理取闹券册",
     tabBook: "券册", tabPile: "已兑换", langFlip: "EN", langFlipAria: "Switch to English",
@@ -671,7 +677,8 @@ function show(screen) {
   document.body.dataset.screen = screen;
   if (screen === "book") { depth(); requestAnimationFrame(() => { setupScratch(); updatePager(); }); }
 }
-$("gift").addEventListener("click", () => {
+function advanceGift() {
+  giftClear();
   const g = $("gift"), stage = +g.dataset.stage, b = g.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
   if (stage === 0) { g.dataset.stage = 1; chime([660]); buzz(10); sparkle(cx, b.top, 16); }
   else if (stage === 1) {
@@ -679,7 +686,39 @@ $("gift").addEventListener("click", () => {
     setTimeout(() => { confetti(); show("note"); }, reduced ? 0 : 1300);
   }
   $("giftPrompt").textContent = T("gift" + g.dataset.stage);
+}
+/* Unwrapping by hand: drag the bow away to untie it, then swipe across the box to rip the paper. A plain tap also works. */
+let gd = null;
+const giftEl = $("gift"), bowEl = giftEl.querySelector(".bow"), halfL = giftEl.querySelector(".half.l"), halfR = giftEl.querySelector(".half.r");
+function giftClear() { giftEl.classList.remove("dragging"); bowEl.style.transform = halfL.style.transform = halfR.style.transform = ""; }
+giftEl.addEventListener("pointerdown", e => {
+  if (+giftEl.dataset.stage > 1) return;
+  gd = { x: e.clientX, y: e.clientY, d: 0, pid: e.pointerId, buzzed: false };
+  giftEl.classList.add("dragging");
+  try { giftEl.setPointerCapture(e.pointerId); } catch (err) {}
 });
+giftEl.addEventListener("pointermove", e => {
+  if (!gd || e.pointerId !== gd.pid) return;
+  const dx = e.clientX - gd.x, dy = e.clientY - gd.y;
+  if (+giftEl.dataset.stage === 0) {
+    gd.d = Math.hypot(dx, dy);
+    bowEl.style.transform = "translate(" + (dx * 0.8).toFixed(1) + "px," + (dy * 0.8).toFixed(1) + "px) rotate(" + (dx / 6).toFixed(1) + "deg) scale(" + (1 + Math.min(0.25, gd.d / 400)).toFixed(2) + ")";
+  } else {
+    gd.d = Math.abs(dx) + Math.abs(dy) * 0.5;
+    const o = Math.min(70, gd.d * 0.6);
+    halfL.style.transform = "translateX(" + (-o).toFixed(1) + "px) rotate(" + (-o / 6).toFixed(1) + "deg)";
+    halfR.style.transform = "translateX(" + o.toFixed(1) + "px) rotate(" + (o / 6).toFixed(1) + "deg)";
+  }
+  if (gd.d > 60 && !gd.buzzed) { gd.buzzed = true; buzz(10); }
+});
+const giftUp = e => {
+  if (!gd || e.pointerId !== gd.pid) return;
+  const g = gd; gd = null;
+  if (e.type === "pointerup" && (g.d > 60 || g.d < 8)) advanceGift(); else giftClear();
+};
+giftEl.addEventListener("pointerup", giftUp);
+giftEl.addEventListener("pointercancel", giftUp);
+giftEl.addEventListener("click", e => { if (e.detail === 0) advanceGift(); });   // keyboard
 function renderNote() {
   $("letter").innerHTML = V(CONFIG.note).map((p, i) => '<p style="--i:' + i + '">' + esc(p) + "</p>").join("") +
     '<p class="sign" style="--i:' + V(CONFIG.note).length + '">' + esc(CONFIG.from) + "</p>";
